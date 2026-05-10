@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="path/to/css/style.css">
+  <title>Chappy - Cybersecurity Chatbot</title>
+</head>
+<body onload="initChat()"> 
+  <div id="mainContainer">
+    <h2>Chappy</h2>
+    <p>Welcome to Chappy, your basic cybersecurity assistant!</p>
+    <p>Ask me anything about IoT, malware, cyber attacks, encryption, and more.</p>
+    <div id="chatbox"></div>
+    <div id="inputArea">
+      <input type="text" id="userInput" placeholder="Type your response..." />
+      <button onclick="handleInput()">Send</button>
+    </div>
+  </div>
+</body>
+
+<script>
+let stage = 0;
+let userName = "";
+
+// Enhanced Allowed cybersecurity topics with more details
+const cyberTopics = {
+  "iot": "IoT (Internet of Things) refers to interconnected smart devices (like cameras, thermostats, and smart speakers) that communicate over the internet. Security risks are high due to weak default passwords, unpatched firmware, insecure Wi-Fi setups, and lack of strong data encryption. **Best practice is to isolate IoT devices on a separate network segment.** Learn more: https://www.iotsecurityfoundation.org/",
+  "malware": "Malware, short for malicious software, is a broad term for any program designed to cause damage or gain unauthorized access. Types include **viruses** (self-replicating, needs a host file), **worms** (self-replicating, doesn't need a host), **trojans** (disguised as legitimate software), and **spyware** (monitors user activity). It's primarily spread via email attachments and malicious websites. Learn more: https://www.malwarebytes.com/malware",
+  "ransomware": "Ransomware is a specific type of malware that encrypts a victim's files, rendering them unusable, and then demands a ransom (usually in cryptocurrency) for the decryption key. Major attacks like **WannaCry** and **NotPetya** highlighted its danger. Protection involves regular, offline backups, and using next-generation antivirus. Learn more: https://www.cisa.gov/news-events/cybersecurity-advisories",
+  "phishing": "Phishing is a social engineering technique where attackers send fraudulent communications, often appearing to be from a reputable source, to trick people into revealing sensitive data like passwords or credit card numbers. Key variants include **spear phishing** (targeted attack), **smishing** (via SMS/text), and **vishing** (via voice/phone). Always check the sender's email address and hover over links. Learn more: https://www.phishing.org/",
+  "encryption": "Encryption is the process of converting readable data (**plaintext**) into an unreadable format (**ciphertext**) using an algorithm and a key, making it unintelligible to unauthorized parties. Common methods include **AES** (Advanced Encryption Standard, a symmetric algorithm) and **RSA** (a popular asymmetric/public-key algorithm). It is fundamental for secure communication (HTTPS/TLS) and data storage. Learn more: https://www.cloudflare.com/learning/ssl/what-is-encryption/",
+  "firewalls": "Firewalls are network security systems that monitor and control incoming and outgoing network traffic based on predefined security rules. They act as a barrier between a trusted internal network and untrusted external networks (like the Internet). **Packet-filtering firewalls** check header information, while **stateful inspection firewalls** track the state of active connections. Learn more: https://www.fortinet.com/resources/cyberglossary/firewall",
+  "social engineering": "Social engineering is the psychological manipulation of people into performing actions or divulging confidential information. It exploits the human element of security. Common examples include phishing, **baiting** (offering something tempting, like a free USB stick), and **pretexting** (creating a believable fabricated scenario to gain trust and information). Training and awareness are the best defenses. Learn more: https://www.imperva.com/learn/application-security/social-engineering/",
+  "osint": "OSINT (Open Source Intelligence) is the collection and analysis of information that is gathered from publicly available sources (like social media, news archives, public databases, and search engines) for intelligence purposes. In cybersecurity, it's used for **reconnaissance** during penetration testing or for threat intelligence to understand an attacker's methods and infrastructure. Learn more: https://osintframework.com/"
+};
+
+// Initialization function to start the chat
+function initChat() {
+    addMessage("Chappy: Hi there 👋! Please enter your name.");
+    stage = 1; // Stage 1 now waits for the user's name
+}
+
+// ENTER key triggers send
+document.getElementById("userInput").addEventListener("keypress", function(event) {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        handleInput();
+    }
+});
+
+function speak(text) {
+  // Clean the text: remove markdown symbols (like **) and extra spaces
+  const cleanText = text.replace(/\*\*/g, '').replace(/[\r\n]+/g, ' ').trim();
+  const utter = new SpeechSynthesisUtterance(cleanText);
+  utter.lang = 'en-IN';
+  speechSynthesis.speak(utter);
+}
+
+function handleInput() {
+  const input = document.getElementById("userInput").value.trim();
+  if (!input) return;
+  
+  // All user inputs are displayed immediately
+  addMessage("You: " + input);
+  document.getElementById("userInput").value = "";
+
+  if (stage === 1) {
+    // Get user name 
+    userName = input;
+    const welcomeMsg = `Hello ${userName}! Ask me anything about cybersecurity topics like **IoT, malware, ransomware, phishing, encryption, firewalls, social engineering, and OSINT**.`;
+    addMessage("Chappy: " + welcomeMsg);
+    speak('Hello ' + userName + '. Ask me anything about cybersecurity topics.');
+    stage = 2;
+    return;
+  }
+
+  if (stage === 2) {
+    const topic = input.toLowerCase();
+
+    // Check for "Thank You" or "Thanks"
+    if (topic.includes("thank you") || topic.includes("thanks")) {
+        const reply = "You're very welcome! I'm here to help with your cybersecurity questions.";
+        addMessage("Chappy: " + reply);
+        speak(reply);
+        return;
+    }
+
+    // Topic lookup
+    if (cyberTopics[topic]) {
+      addMessage("Chappy: " + cyberTopics[topic]);
+      speak(cyberTopics[topic]);
+    } else {
+      addMessage("Chappy: I can only answer cybersecurity-related queries. Try asking about one of these: **IoT, malware, ransomware, phishing, encryption, firewalls, social engineering, or OSINT**.");
+    }
+  }
+}
+
+function addMessage(text) {
+  const box = document.getElementById("chatbox");
+  const msg = document.createElement("div");
+  msg.innerText = text;
+  
+  msg.style.wordWrap = 'break-word';
+  msg.style.color = 'white'; 
+  msg.style.maxWidth = '80%';
+
+  if (text.startsWith("You:")) {
+      msg.style.textAlign = 'right';
+      msg.style.backgroundColor = '#1e3c72'; // Dark Blue
+      msg.style.padding = '5px';
+      msg.style.margin = '5px 0 5px auto'; // Added auto margin for floating right effect
+  } else { // Covers "Chappy:" and the initial greeting
+      msg.style.textAlign = 'left';
+      msg.style.backgroundColor = '#383838'; // Dark Gray/Black
+      msg.style.padding = '5px';
+      msg.style.margin = '5px auto 5px 0'; // Added auto margin for floating left effect
+  }
+  
+  box.appendChild(msg);
+  box.scrollTop = box.scrollHeight;
+}
+</script>
+
+</html>
